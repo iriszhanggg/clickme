@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dear You — A daily letter</title>
+<meta name="description" content="A little reminder for every day.">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#fffaf1,#eee0d3);color:#63473e;font-family:Georgia,serif;padding:24px}main{width:min(100%,460px);text-align:center}.eyebrow,footer,time{font:12px/1.6 system-ui,sans-serif;color:#89685c;letter-spacing:2px}h1{font-size:clamp(48px,10vw,72px);font-weight:400;font-style:italic;margin:20px 0 10px}time{display:block;letter-spacing:1px}.envelope{display:block;background:none;border:0;width:min(290px,100%);margin:45px auto 20px;cursor:pointer;transition:transform .3s;filter:drop-shadow(0 12px 12px #79534125)}.envelope:hover{transform:translateY(-6px)}.envelope svg{width:100%;display:block}.hint{font:14px system-ui;color:#89685c}.letter{background:#fffcf5;border:1px solid #e0d0be;box-shadow:0 12px 40px #79534112;padding:36px 25px;margin:35px 0 20px;animation:appear .7s ease}.letter blockquote{font-size:clamp(24px,6vw,32px);line-height:1.5;font-style:italic;margin:30px 0}.signature{font-style:italic;color:#89685c}button.action{font:13px system-ui;background:transparent;border:1px solid #b99b89;color:#63473e;border-radius:24px;padding:12px 20px;cursor:pointer;margin:5px}button:focus-visible{outline:3px solid #89685c;outline-offset:5px}footer{margin-top:45px;border-top:1px solid #d8c7b7;padding-top:20px;letter-spacing:0}#status{min-height:20px;font:12px system-ui}[hidden]{display:none!important}@keyframes appear{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">A LITTLE LETTER FOR EVERY DAY</p>
+<h1>Dear You,</h1><time id="date"></time>
+<section id="closed">
+<button class="envelope" id="open" aria-label="Open today's letter"><svg viewBox="0 0 300 200" aria-hidden="true"><rect x="5" y="5" width="290" height="190" rx="5" fill="#d6b5a4"/><path d="M5 195 L150 80 L295 195" fill="#dfc0af" stroke="#c4a08e"/><path d="M5 5 L150 122 L295 5" fill="#e8cfc0" stroke="#c4a08e"/><circle cx="150" cy="120" r="23" fill="#a96d65"/><path d="M150 132 C119 111 143 98 150 112 C157 98 181 111 150 132" fill="#f2d9ce"/></svg></button>
+<p class="hint">Tap to open your letter</p>
+</section>
+<section id="opened" hidden><article class="letter"><p class="eyebrow">TODAY'S LITTLE REMINDER</p><blockquote id="message" tabindex="-1"></blockquote><p class="signature">With love, always ♡</p></article><button class="action" id="copy">Copy message</button><button class="action" id="share">Share letter</button><button class="action" id="close">Close letter</button><p id="status" role="status"></p></section>
+<footer>Come back tomorrow. I'll be here.</footer>
+</main>
+<script>
+// Add or replace messages here. One message is selected per local calendar day.
+const messages = [
+"You don't have to have everything figured out to enjoy where you are right now.",
+"You are allowed to outgrow the things you once wanted.",
+"Good things can still find their way to you.",
+"You deserve the same love you so freely give to others.",
+"There is no rush to become who you are meant to be.",
+"Rest is not something you have to earn.",
+"A quiet day can still be a beautiful day.",
+"You can begin again, as many times as you need.",
+"Your worth is not measured by how much you accomplish.",
+"Make room for the things that make you feel alive.",
+"You can miss something and still choose to move forward.",
+"Small steps are still steps forward.",
+"You are allowed to choose peace over proving a point.",
+"Be gentle with the version of yourself that is still learning.",
+"Not every chapter needs to make sense while you are living it.",
+"You do not need permission to be yourself.",
+"Some days, simply showing up is enough.",
+"Let yourself enjoy the little things without waiting for a perfect life.",
+"You can be grateful for what you have and still want more.",
+"Your feelings deserve space, even when they are complicated.",
+"You are more than the things that did not work out.",
+"There is beauty in becoming someone you have never been before.",
+"You are allowed to say no without explaining everything.",
+"Give yourself time to grow at your own pace.",
+"You can love someone without forgetting yourself.",
+"A difficult moment does not define your whole life.",
+"You deserve relationships that feel safe and mutual.",
+"Notice how far you have come, not only how far you have to go.",
+"You do not need to make yourself smaller to belong.",
+"Today is another chance to do something kind for yourself.",
+"May you find a little joy in the ordinary today."
+];
+const $ = id => document.getElementById(id);
+function refresh(){const now=new Date();const day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);const index=((day%messages.length)+messages.length)%messages.length;$('date').textContent=now.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});$('date').dateTime=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;$('message').textContent=messages[index];}
+refresh();setInterval(refresh,1000);document.addEventListener('visibilitychange',refresh);
+$('open').onclick=()=>{refresh();$('closed').hidden=true;$('opened').hidden=false;$('message').focus();};
+$('close').onclick=()=>{$('opened').hidden=true;$('closed').hidden=false;$('status').textContent='';$('open').focus();};
+async function copy(text){try{await navigator.clipboard.writeText(text);$('status').textContent='Copied with love ♡';}catch{window.prompt('Copy this text:',text);}}
+$('copy').onclick=()=>copy($('message').textContent);
+$('share').onclick=async()=>{const data={title:'Dear You',text:$('message').textContent};if(location.protocol==='https:'||location.protocol==='http:')data.url=location.href;try{if(navigator.share){await navigator.share(data);}else{await copy([data.text,data.url].filter(Boolean).join('\n'));}}catch(e){if(e.name!=='AbortError')await copy([data.text,data.url].filter(Boolean).join('\n'));}};
+</script>
+</body>
+</html>
